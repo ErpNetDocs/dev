@@ -520,6 +520,66 @@ Example result:
 
 For repositories where the id attribute has a domain-specific name, use that public id property name. For example, if the referenced entity exposes `PartyId` as its id attribute, use `Party/PartyId`, not `Party/Id`.
 
+### Grouping by stored attributes
+
+Stored attributes, also called custom properties, can be used as grouped keys. Group by either the `Value` or the `ValueId` member of `CustomProperty_<code>`:
+
+```http
+GET /domain/odata/General_Products_Products?$apply=groupby((CustomProperty_Category/Value),aggregate($count as Count))
+```
+
+For example, the result can contain:
+
+```json
+{
+  "value": [
+    {
+      "CustomProperty_Category": { "Value": "Hardware" },
+      "Count": 12
+    }
+  ]
+}
+```
+
+Use `CustomProperty_Category/ValueId` instead when the stored identifier is the required key. `Value` is a string; `ValueId` is a GUID and may be null. Grouping by the whole `CustomProperty_Category` complex value or by other members such as `Description` is not supported. The names and availability of stored attributes depend on the instance; see [Custom Property Value](../../complex-types/custom-property-value.md) for naming and escaped codes.
+
+Stored attributes can also belong to a related object. For example, to group sales order lines by the `Category` attribute of their product:
+
+```http
+GET /domain/odata/Crm_Sales_SalesOrderLines?$apply=groupby((Product/CustomProperty_Category/Value),aggregate($count as Count))
+```
+
+The result preserves the path:
+
+```json
+{
+  "value": [
+    {
+      "Product": { "CustomProperty_Category": { "Value": "Hardware" } },
+      "Count": 12
+    }
+  ]
+}
+```
+
+Replace `Value` with `ValueId` in the path to group by the product attribute's stored identifier. **Grouping by a custom property on a related object is supported only when every reference used to reach that object is marked as filterable or is an ownership reference.** For example, grouping by a product custom property requires `Product` to be filterable or ownership. A grouped query supports up to five custom property keys per underlying table; grouping by both `Value` and `ValueId` uses two keys.
+
+### Grouping by custom references
+
+When a reference-valued stored attribute is exposed as a `CustomReference_<code>` navigation property, group by that navigation property to use the referenced entity as the grouped key:
+
+```http
+GET /domain/odata/General_Products_Products?$apply=groupby((CustomReference_ProjectReference),aggregate($count as Count))
+```
+
+For a related product, include the product path. **The `Product` reference must be marked as filterable or be an ownership reference** to group through it. The custom navigation property can be expanded with `expandgroup`, just like a system reference:
+
+```http
+GET /domain/odata/Crm_Sales_SalesOrderLines?$apply=groupby((Product/CustomReference_ProjectReference),aggregate($count as Count))&expandgroup=Product/CustomReference_ProjectReference($select=Id,DisplayText)
+```
+
+The reference groups by its stored `ValueId`. Use the `CustomProperty_.../ValueId` form when only the identifier is needed, or the `CustomReference_...` form when the grouped key should remain a navigation property. `expandgroup` applies to the latter. The reference and its target type must be available in the instance's metadata.
+
 ### Paths through references
 
 Grouped keys can use paths through references only when every reference segment in the path is supported for grouped queries.
