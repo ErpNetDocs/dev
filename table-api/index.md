@@ -8,13 +8,10 @@ The primary purpose of the Table API is to allow external BI (Business Intellige
 
 ## Authentication
 
-The Table API supports the following types of authentication:
+The Table API accepts OAuth 2.0 access tokens and reference access tokens, including Personal Access Tokens (PATs) and Service Access Tokens (SATs). Send the token in the `Authorization: Bearer <token>` header. See [Reference access tokens](../auth/tokens/reference-access-tokens.md).
 
-* OAuth 2.0
-* Basic Authentication
-
-> [!CAUTION]
-> Although Basic Authentication is supported, its use is strongly **NOT** recommended due to its significantly lower level of security.
+> [!WARNING]
+> Basic Authentication is deprecated and will be removed in a future release. Upgrading to @@name version 27.1 clears Basic Authentication permissions, so BI connections using it can stop refreshing. See [Basic Authentication restrictions](../auth/configuration/migrating-from-legacy-auth.md#basic-authentication-restrictions).
 
 For more information, see [Authentication](../auth/overview.md).
 
@@ -39,7 +36,7 @@ In both approaches, you must manually set parameters and filters for queries to 
 
 Filters can be applied either on fields of the table that will be loaded, or on related tables at a higher level in the hierarchical model. This means that a table containing document rows can be filtered by fields in the document head (e.g., filtering by **Document_Date**), which will enable incremental refreshing of data.
 
-Both options use authentication via **Basic identification** (username and password). These access authorization parameters must be entered in both PowerBI Desktop and the PowerBI model published online.
+Both Power BI examples below use legacy Basic Authentication. For token-based connections, see [Authentication for Power BI](usage-guide.md#authentication-for-power-bi). If you maintain a model that still uses Basic Authentication, review the [upgrade restrictions](../auth/configuration/migrating-from-legacy-auth.md#basic-authentication-restrictions).
 
 For a small database, it may be possible to skip the presets described below. However, as databases grow, BI models extend, and service configurations change, it becomes imperative to define initial parameters to be used throughout the entire BI project.
 
@@ -468,7 +465,7 @@ These settings are required to set the access rights when connecting to the data
 
 For each source (table) read from TableAPI when using the **WEB Content** access method, it is necessary to set the rights separately.
 
-For a source using **OData Feed**, the necessary access rights are set once. Only the **Basic authentication** method is supported!
+For the **OData Feed** example shown here, configure the Basic Authentication credentials once for the source. These credentials work only when the instance permits [legacy Basic Authentication](../auth/configuration/migrating-from-legacy-auth.md#basic-authentication-restrictions).
 
 ![Data source credentials](pictures/data_source_credentials.png)<br> _Picture 10_ <br>
 

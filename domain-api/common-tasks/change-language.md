@@ -81,7 +81,10 @@ The result will be the same printout, but in German.
 
 ### Specify response language when using Basic Auth
 
-Unlike the recommended OAuth authorization method, changing the response language while using Basic Auth can only be accomplished by specifying the `lang` parameter in the request URL.
+> [!WARNING]
+> Basic Authentication is deprecated. Upgrading to @@name version 27.1 clears its permissions. Follow the [migration guide](../../auth/configuration/migrating-from-legacy-auth.md#basic-authentication-restrictions) to move to OAuth 2.0.
+
+For legacy integrations that still use HTTP Basic, specify the `lang` parameter in the request URL to change the response language.
 
 E.g.,
 
@@ -93,9 +96,7 @@ Authorization: Basic xxxxx
 
 `lang=bg` - that's the addition, and as a result, the prinout will be returned, but in Bulgarian.
 
-Anyway, the use of Basic Auth is strongly discouraged and should be approached with special caution, only as a last resort.
-
-Here, you can find information on how to migrate your Basic Auth workflow to OAuth:
+For help moving to OAuth, see the following guides.
 
 - [Authentication in ERP.net](../../auth/overview.md)
 - [Register trusted app](register-trusted-app.md)

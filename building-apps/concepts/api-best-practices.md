@@ -14,8 +14,7 @@ The following guidelines apply to both the **Domain API** and **Table API** and 
 - Rotate tokens regularly and revoke any unused or compromised credentials.
 
 > [!CAUTION]  
-> Do not use Basic Authentication unless absolutely necessary (e.g., legacy BI tools).  
-> It is deprecated and significantly less secure.
+> Basic Authentication is deprecated. Use OAuth 2.0 where supported. If you maintain a legacy integration that uses Basic Authentication, review the [Basic Authentication restrictions](../../auth/configuration/migrating-from-legacy-auth.md#basic-authentication-restrictions) before upgrading to @@name version 27.1.
 
 ## HTTPS and Data Protection
 

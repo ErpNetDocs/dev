@@ -6,14 +6,19 @@ Both schemes continue to be accepted for backward compatibility. They are expect
 
 This topic explains what to migrate to, and how.
 
+## Basic Authentication restrictions
+
+> [!WARNING]
+> Upgrading to @@name version 27.1 clears Basic Authentication permissions for all users and trusted applications. Integrations using Basic Authentication must migrate to OAuth 2.0 or have the required permissions explicitly restored.
+
+Basic Authentication requires an enabled trusted application with `BasicAuthenticationAllowed = true` and `ImpersonateAsInternalUserAllowed = true`. By default, the internal user must also have `BasicAuthenticationAllowed = true`. These Basic Authentication flags are deprecated.
+
 ## What is being phased out
 
 | Legacy scheme | What the integration sends | What is wrong with it |
 |---|---|---|
-| **HTTP Basic** | `Authorization: Basic base64(user:password)` on every request. | Sends a user password on every call. No application identity. No scopes. No revocation other than rotating the password. Cannot use 2FA. |
+| **HTTP Basic** | `Authorization: Basic base64(user:password)` on every request. | The integration stores and sends a user password with every request. This scheme cannot use two-factor authentication. |
 | **ErpLogin** | `POST /domain/login` with `{ "user", "pass", "app", "lang" }`, then `Authorization: ErpSession <id>` on subsequent calls. | Looks like OAuth client_credentials but is not: it takes a user password, returns an opaque session id with no `expires_in`, no `scope`, no refresh, and is not discoverable via the standard OAuth metadata. |
-
-Both schemes share the same root problem: they couple authentication to a **user's password** rather than to an **application identity** registered as a Trusted Application.
 
 ## What to migrate to
 
@@ -242,7 +247,7 @@ When you specifically need a human identity in the token (per-user audit, per-us
 
 Until the legacy schemes are removed:
 
-- Basic, ErpLogin, and Bearer (Client Credentials access tokens, PATs, SATs) all keep working in parallel. The server prefers OAuth schemes and falls back to the legacy ones.
+- Integrations can migrate to bearer tokens (Client Credentials access tokens, PATs, or SATs) independently. Basic Authentication requires the [permissions listed above](#basic-authentication-restrictions).
 - Send only **one** authorization scheme per request. Mixing `Basic` and `Bearer` in the same call is undefined.
 - Basic and ErpLogin maintain their own per-host caches. Token-based clients are validated through @@name Identity and do not depend on that cache, which is one of the reasons OAuth scales better across server farms.
 

@@ -1,5 +1,15 @@
 # Recommendations for using TableAPI as a data source for BI
 
+## Authentication for Power BI
+
+Power BI queries can use a reference access token to call the Table API. For unattended refreshes, use a Service Access Token (SAT) so queries run as the trusted application's System User. Use a Personal Access Token (PAT) when queries must run with a specific user's permissions. See [Issuing reference access tokens](../auth/tokens/issuing-reference-tokens.md).
+
+In Power Query, use the `Headers` option in `Web.Contents` to send `Authorization: Bearer <token>`. Select **Anonymous** for the Web data source because the query sends the token in the request header. Keep the token out of shared query code. See [Web.Contents](https://learn.microsoft.com/en-us/powerquery-m/web-contents).
+
+If you are replacing Basic Authentication, see [Migrating from Legacy Authentication](../auth/configuration/migrating-from-legacy-auth.md).
+
+## Query recommendations
+
 Respecting the technical capabilities of the TableAPI, such as its filtering and data presentation capabilities, is necessary to ensure fast, efficient, and trouble-free operation. 
 To achieve this, the following recommendations should be followed:
 

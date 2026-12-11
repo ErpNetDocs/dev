@@ -1,5 +1,8 @@
 # Version 27.1
 
+- [**Basic Authentication is deprecated**](../../auth/configuration/migrating-from-legacy-auth.md#basic-authentication-restrictions)
+  Starting with @@name version 27.1, Basic Authentication is deprecated. Support for it will be removed entirely in a future release. The upgrade clears Basic Authentication permissions for all users and trusted applications. Migrate your integrations to OAuth 2.0 before upgrading, or explicitly restore the required permissions if they still depend on Basic Authentication.
+
 - [**API access as an Agent user**](../../auth/flows/token-exchange-use-cases.md#agent-impersonation)
   AI integrations can now act as an active Agent user. The integration's backend uses Token Exchange to obtain an access token for the Agent, and API requests run with that user's permissions. See the [HTTP example](../../auth/samples/token-exchange-agent-example.md).
 

@@ -184,10 +184,10 @@ This model keeps credentials out of applications, centralizes access control, an
 | [**Token Exchange**](../flows/token-exchange.md) | Confidential application | Non-interactive | Short-lived access token | No | API access for a supplied subject |
 | **Authorization Code + Refresh** | User | Interactive with silent renewal | Access token + long-lived refresh token | Yes | Long-running web or desktop sessions |
 | **Reference Token (API Key)** | User (PAT) or Service (SAT) | Non-interactive | Long-lived, manually defined | No | CI/CD pipelines, scripts, or integrations without user login |
-| **Basic Authentication** *(legacy)* | User | Interactive | Session-based | No | Legacy SDK or direct API integrations *(not recommended)* |
+| [**Basic Authentication**](../configuration/migrating-from-legacy-auth.md#basic-authentication-restrictions) | Internal user | Credentials sent with each request | No token | No | Deprecated. Requires explicit permission after upgrading to @@name version 27.1. |
 
-> [!NOTE]  
-> All flows rely on the same @@name Identity, which validates credentials, applies policies, and issues signed OAuth 2.0 tokens.
+> [!NOTE]
+> OAuth 2.0 flows rely on @@name Identity to validate credentials, apply policies, and issue access tokens.
 
 ---
 

@@ -46,14 +46,7 @@ The Domain API is located at /domain/odata/ within the API site. For DEMODB, thi
 
 > [https://demodb.my.erp.net/api/domain/odata/](https://demodb.my.erp.net/api/domain/odata/)
 
-> [!TIP]
-> **User:** Admin
->
-> **Password:** 123
-
-If you try the above link, it will ask you for user credentials.
-Most ERP Instances should, by default, be configured to NOT accept basic authentication.
-However, for demonstration purposes, DEMODB is configured to allow it.
+Use an OAuth access token for your API requests. See [how to acquire an access token](auth/samples/basic-acquire-access-token.md).
 
 ## Sample Query
 

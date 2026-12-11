@@ -30,15 +30,10 @@ See: [Choosing the Right Flow](./flows/choosing-flow.md)
 
 ### Can I call @@name APIs without OAuth?
 
-No.  
+Use OAuth 2.0 for new integrations. You can also use [reference access tokens](./tokens/reference-access-tokens.md) (PATs or SATs) as bearer tokens.
 
-Basic authentication and API keys are deprecated.  
-
-All external access must go through the @@name Identity using OAuth 2.0.
-
-The only exception is **reference tokens** (PAT or SAT), which are manually issued and act like long-lived API keys - but even they require proper scope and authorization.
-
-See: [Reference Access Tokens](./tokens/reference-access-tokens.md)
+> [!WARNING]
+> Basic Authentication is deprecated. After upgrading to @@name version 27.1, integrations using Basic Authentication need their permissions explicitly restored. See [Migrating from Legacy Authentication](./configuration/migrating-from-legacy-auth.md#basic-authentication-restrictions).
 
 ---
 

@@ -50,7 +50,7 @@ Each Trusted Application record defines several aspects of the app's identity an
 | **SystemUser** | The service account to use. | Required when `SystemUserAllowed = true`. Use a least-privilege user. |
 | **Scope** | Space-delimited list of permissions. | Example: `read update`. Request only what is necessary. |
 | **AccessTokens** | Controls who may issue reference tokens (PAT/SAT). | `None`, `AuthenticatedUsers`, or `AdministratorsOnly`. |
-| **BasicAuthenticationAllowed** | Enables legacy Basic Auth. | Off by default. Avoid unless required. |
+| **BasicAuthenticationAllowed** | Allows eligible internal users to use legacy Basic Authentication with this application. | Deprecated and off by default. Upgrading to @@name version 27.1 clears this flag on all trusted applications. See [Basic Authentication restrictions](migrating-from-legacy-auth.md#basic-authentication-restrictions). |
 | **IsEnabled** | Enables or disables the app. | Acts as an immediate kill switch. |
 
 ## How @@name Identity Uses It
