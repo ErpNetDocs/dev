@@ -48,8 +48,16 @@ sequenceDiagram
 
     User->>App: Open app and click "Sign In"
     App->>IDP: Redirect to /connect/authorize with a PKCE challenge
-    IDP->>User: Prompt for login and consent
-    User->>IDP: Authenticate with credentials
+    IDP->>User: Show sign-in options
+    User->>IDP: Sign in with an available method
+    opt Identity offers passkey setup
+        IDP->>User: Offer to create a passkey
+        User->>IDP: Create a passkey or skip setup
+    end
+    opt Consent required
+        IDP->>User: Request consent
+        User->>IDP: Grant consent
+    end
     IDP->>App: Redirect back with authorization code
     App->>IDP: POST /connect/token with code and verifier plus client authentication if confidential
     IDP-->>App: Return access token (and optional refresh token)
@@ -60,6 +68,44 @@ sequenceDiagram
 > [!NOTE]  
 > Tokens are issued by **@@name Identity** of the target @@name instance.  
 > Each instance validates and authorizes the app through its Trusted Application configuration.
+
+## Passkey Authentication
+
+@@name Identity handles passkey registration and sign-in. Your app uses the same [Authorization Code flow with PKCE](interactive-apps-step-by-step.md). You don't need additional scopes, endpoints or Trusted Application settings for passkeys.
+
+### What happens before the callback
+
+After the user signs in, @@name Identity may offer to create a passkey. This can happen with any interactive client, including third-party apps. Whether the user creates a passkey or skips setup, Identity resumes the original authorization request. Keep the original `state` and PKCE verifier until your app receives the callback.
+
+| Sign-in scenario | Can Identity offer passkey setup? |
+| --- | --- |
+| The user signs in with a password or an eligible external provider, such as Microsoft | Yes, depending on previous passkey use and setup offers for that account in this browser. |
+| Identity reuses an existing session (SSO) | No. |
+| The app disables local sign-in or the request requires an external provider | No. |
+| The app requests `prompt=none` | No. |
+| The app requests [`prompt=login`](interactive-apps-prompts.md) or specifies `max_age` | No. |
+| The user signs in with a passkey | No. |
+| The app uses [Client Credentials](../client-credentials/overview.md) | No user signs in. |
+
+> [!NOTE]
+> `prompt=login` skips the setup offer. Users can still sign in with an existing passkey if the app allows local sign-in and the request doesn't require an external provider.
+
+### How to identify a passkey sign-in
+
+For OpenID Connect sign-in, request the `openid` scope and check the [authentication method references](https://openid.net/specs/openid-connect-core-1_0.html#IDToken) (`amr`) in the validated ID token. A passkey sign-in at the instance's ID site includes these claims in both the ID token and the access token.
+
+```json
+{
+  "idp": "local",
+  "amr": ["passkey"]
+}
+```
+
+Passwords and passkeys both use the local identity provider. To identify a passkey sign-in, check whether the `amr` array contains `passkey`.
+
+For example, if the user signs in with Microsoft and then creates a passkey, the tokens still identify Microsoft as the provider for that sign-in. Creating the passkey does not add `passkey` to `amr`.
+
+For setup instructions and troubleshooting, see [Sign in with a passkey](https://docs.erp.net/tech/advanced/security/authentication/passkeys.html).
 
 ## Trusted Application Relationship
 
@@ -97,7 +143,7 @@ During the sign-in process, @@name Identity checks the app's registration, valid
 1. User opens the app and selects **Sign In**.  
 2. App redirects to @@name Identity with a PKCE challenge.
 3. @@name Identity checks the Trusted Application configuration (redirects, scopes, client type).  
-4. The user signs in and grants consent.  
+4. The user signs in, completes or skips passkey setup if offered, and grants consent if required.
 5. @@name Identity redirects back to the app with an authorization code.  
 6. The app exchanges the code for an access token using the PKCE verifier.
 7. The app uses the token to call @@name APIs.  

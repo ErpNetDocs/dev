@@ -99,7 +99,8 @@ The table below lists every claim @@name Identity may issue. Not all claims appe
 | `system_user` / `client_system_user` | Service-account login used for non-impersonated actions (background jobs, system writes). | `"admin"` | no | yes (`client_system_user`) |
 | `system_user_type` / `client_system_user_type` | User type of the service account. Same allow-list checks as `user_type`. | `"InternalUser"` | no | yes (`client_system_user_type`) |
 | `system_user_id` / `client_system_user_id` | Internal id of the service account (`Sec_Users.Id`, GUID), when needed for foreign-key references. | `"b7e4d2a1-5f63-4c89-a012-3d6f8b9c1e45"` | no | yes (when set) |
-| `idp` | Which identity provider authenticated this session. Apps can branch behavior for federated users. | `"google"` or a provider GUID | yes (external IdP only) | no |
+| `idp` | The identity provider that authenticated the user. Password and passkey sign-ins both use `local`. | `"local"` or a provider GUID | yes | no |
+| `amr` | Authentication methods used for the sign-in. See [Passkey Authentication](../flows/auth-code/overview.md#passkey-authentication). | `["passkey"]` | yes | no |
 | `tid` | External tenant id (typically Azure AD `tid`). Used for tenant-scoped authorization on the @@name side. | `"72f988bf-86f1-41af-91ab-2d7cd011db47"` | yes (external IdP only) | no |
 
 ### 3. Signature
