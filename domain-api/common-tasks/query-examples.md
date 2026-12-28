@@ -71,11 +71,25 @@ Crm_Sales_SalesOrders(11217345-3659-43be-a85d-005eaaa3aaac)/Parent/Erp.Crm_Presa
 
 ## $select=default
 
-By default, only system attributes are present in the JSON result. The `Id` attribute, custom properties and calculated attributes are not present. Use the keyword `default` in the `$select` clause to include all default attributes. Custom properties and calculated attributes must be specified explicitly.
+To include all custom properties alongside the default product fields, combine `default` and `customproperties`.
 
+```text
+General_Products_Products?$top=5&$select=default,customproperties
 ```
-General_Products_Products?$top=1&$select=default,CalculatedAttribute_name
+
+To request one custom property instead, use its API name. This example assumes that products have a stored attribute with the code `color`.
+
+```text
+General_Products_Products?$top=5&$select=default,CustomProperty_color
 ```
+
+To retrieve customer IDs and all user-defined calculated attributes, use `calculatedattributes` with `Id`.
+
+```text
+Crm_Sales_Customers?$top=5&$select=Id,calculatedattributes
+```
+
+See the [`$select` reference](../querying-data/query-options/select.md) for sample responses and an example of `$select` inside `$expand`.
 
 ## Nested $expand
 

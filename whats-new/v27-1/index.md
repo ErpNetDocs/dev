@@ -1,5 +1,8 @@
 # Version 27.1
 
+- [**Selecting custom properties and calculated attributes in the Domain API**](../../domain-api/querying-data/query-options/select.md#select-attribute-groups)
+  The `$select` reference now documents two existing keywords. Use `customproperties` to request all custom properties or `calculatedattributes` to request all user-defined calculated attributes. For example, `$select=default,customproperties` adds all custom properties to the default fields.
+
 - [**Basic Authentication is deprecated**](../../auth/configuration/migrating-from-legacy-auth.md#basic-authentication-restrictions)
   Starting with @@name version 27.1, Basic Authentication is deprecated. Support for it will be removed entirely in a future release. The upgrade clears Basic Authentication permissions for all users and trusted applications. Migrate your integrations to OAuth 2.0 before upgrading, or explicitly restore the required permissions if they still depend on Basic Authentication.
 
