@@ -3,6 +3,8 @@ items:
   href: index.md
 - name: Web Client concepts
   href: web-client-concepts.md
+- name: Opening Files by URL
+  href: opening-files-by-url.md
 - name: Manage form layouts
   items:
   - name: Layout API

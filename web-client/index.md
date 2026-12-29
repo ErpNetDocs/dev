@@ -1,16 +1,15 @@
 ---
 title: Developing for Web Client
-description: Concepts and procedures for extending ERP.net Web Client and managing its form layouts.
+description: Open files by URL, manage form layouts, and extend ERP.net Web Client.
 ---
 
 # Developing for Web Client
 
 ## Overview
 
-This topic is for developers and implementation specialists who extend ERP.net Web Client or manage its form layouts.
+The Web Client presents domain data through applications, forms, and panels.
 
-The Web Client presents domain data through applications, forms, and panels. Its two main developer features are:
-
+- **[Opening Files by URL](./opening-files-by-url.md)** - link to a file by ID or folder path.
 - **Layout API** - inspect, validate, and apply form layouts through HTTP requests.
 - **Extensions** - register additional applications and supported extension points.
 
