@@ -29,6 +29,8 @@
   - name: Files SDK
     href: files/index.md
     items:
+    - name: Temporary files
+      href: files/temporary-files.md
     - name: XLSX workbooks
       href: files/xlsx.md
     - name: PDF documents

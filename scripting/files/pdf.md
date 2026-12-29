@@ -1,6 +1,6 @@
 # PDF documents
 
-Use `Action.files.pdf` to create or modify an embedded `.pdf` file without importing a PDF library. A new document starts with one A4 page and must have a [file owner](index.md#create-and-edit-files). The IDs in these snippets must come from the script's own context; they are not predefined globals.
+Use `Action.files.pdf` to create or modify an embedded `.pdf` file. A new document starts with one A4 page. Use `create` to choose a [file owner](index.md#create-and-edit-files) or `createTemporary` to generate a PDF for the current user. Supply the IDs in these examples from your script's context.
 
 ## Create a document with text and shapes
 
@@ -19,6 +19,17 @@ pdf.save();
 ```
 
 Page numbers are **one-based**. Coordinates and page dimensions are in points; the text coordinates specify the baseline. `pdf.addPage()` adds a blank A4 page. Document metadata includes `title`, `author`, and `subject`.
+
+## Create a temporary PDF
+
+```js
+const pdf = Action.files.pdf.createTemporary({ name: "Report.pdf" });
+pdf.page(1).drawText("Sales report", 40, 60, 14);
+const fileId = pdf.file.id;
+pdf.save();
+```
+
+The PDF belongs to the current user and expires after the default seven days. See [Temporary files](temporary-files.md) for access, cleanup, and how to open the report by ID.
 
 ## Modify and combine documents
 

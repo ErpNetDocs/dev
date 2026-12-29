@@ -2,7 +2,9 @@
 
 `Action.files` provides transaction-bound access to ERP.net folders and attached files. It is available to scripts through the global `Action` object; there is no library to import. Use it to look up resources, query bounded pages, or create and modify embedded files.
 
-Files are `General.Files.ObjectFile` records attached through an extensible data object. A folder is one possible owner; an aggregate-root Domain entity can also own a file. `folderId` is therefore not a universal file location.
+ERP.net stores files as [Systems.Core.ObjectFiles](https://docs.erp.net/model/entities/Systems.Core.ObjectFiles.html) records. A file can belong to a folder or attach directly to an aggregate-root Domain entity through its extensible data object.
+
+For a report or export that the current user needs for a limited time, use [temporary files](temporary-files.md). The SDK assigns the owner and sets an expiration time automatically.
 
 ## Look up and query resources
 
@@ -11,9 +13,9 @@ Files are `General.Files.ObjectFile` records attached through an extensible data
 | `Action.files.getFileById(fileId)` | Return a file, or `null` when it is not found. |
 | `Action.files.getFolderById(folderId)` | Return a folder, or `null` when it is not found. |
 | `Action.files.list(options)` | List direct resources in a folder; root folders when `type` is `folder` and `folderId` is omitted. |
-| `Action.files.find(options)` | Search files or folders by name and supported metadata, optionally within an owner. |
+| `Action.files.find(options)` | Search files or folders by name, optionally within an owner. |
 
-`list` and `find` require `type: "file"` or `type: "folder"`. Common options are `name` (substring), `offset` (zero-based), and `limit` (default 100, maximum 1,000). Files also support `mediaType`; `list` with `type: "file"` requires `folderId`. A search without an owner can include both folder files and entity attachments visible to the current transaction.
+`list` and `find` require `type: "file"` or `type: "folder"`. Common options are `name` (substring), `offset` (zero-based), and `limit` (default 100, maximum 1,000). To list files, pass `folderId` to `list`. A search without an owner can include both folder files and entity attachments visible to the current transaction.
 
 Each query returns `{ items, offset, limit, hasMore }`. For example, process a folder one page at a time:
 
@@ -39,7 +41,8 @@ const customerReports = Action.files.find({
     type: "file",
     entityType: "Crm.Sales.Customers",
     entityId: "11111111-1111-4111-8111-111111111111",
-    name: "report", mediaType: "application/pdf", limit: 20
+    name: "report",
+    limit: 20
 });
 ```
 

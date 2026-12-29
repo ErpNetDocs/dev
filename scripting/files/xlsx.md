@@ -1,6 +1,6 @@
 # XLSX workbooks
 
-Use `Action.files.xlsx` to create or edit an embedded `.xlsx` file. It is part of the Files SDK; scripts do not import an Excel library. A new workbook contains a `Sheet1` worksheet and must have a [file owner](index.md#create-and-edit-files). The `folderId` and `fileId` values below are obtained from the script's own context; neither is a predefined global.
+Use `Action.files.xlsx` to create or edit an embedded `.xlsx` file. A new workbook starts with a `Sheet1` worksheet by default. Use `create` to choose a [file owner](index.md#create-and-edit-files) or `createTemporary` to generate a report for the current user. Supply `folderId` and `fileId` from your script's context where needed.
 
 ## Create a workbook
 
@@ -23,6 +23,22 @@ workbook.close();
 ```
 
 `xlsx.create` also accepts `folder`, `entity`, or `entityType` plus `entityId` instead of `folderId`. An optional `sheetName` sets the initial worksheet name. The file receives the XLSX media type automatically.
+
+## Create a temporary workbook
+
+```js
+const workbook = Action.files.xlsx.createTemporary({
+    name: "Sales Report.xlsx",
+    sheetName: "Sales",
+    expiresInDays: 2
+});
+workbook.sheet("Sales").setCell("A1", "Sales report");
+workbook.save();
+const fileId = workbook.file.id;
+workbook.close();
+```
+
+The workbook belongs to the current user and expires after two days. See [Temporary files](temporary-files.md) for access, cleanup, and how to open the report by ID.
 
 ## Read or modify an existing workbook
 
