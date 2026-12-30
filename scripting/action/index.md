@@ -46,6 +46,8 @@ const responseBody = response.body;
 
 `Action.http.post(url, body, headers)` sends a string body. Use explicit content-type headers when posting JSON; check the response before using it. Avoid hard-coding secrets in script source.
 
+With [`allowExternalEffects=false`](../../domain-api/operations/execute-script.md#external-effects), `ExecuteScript` simulates a successful response with an empty body. Check the body before parsing it as JSON.
+
 ## Files and documents
 
 `Action.files` is the transaction-bound interface for file and folder operations. Its `xlsx` and `pdf` members create and modify documents without script-side imports. See [Files SDK](../files/index.md), [XLSX workbooks](../files/xlsx.md), and [PDF documents](../files/pdf.md).

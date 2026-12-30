@@ -16,7 +16,7 @@ const customers = Domain.Crm.Sales.CustomersRepository.query(
 console.log("Active customers fetched: " + customers.Count);
 ```
 
-The response contains execution metadata and captured console output. It does not use the managed-script `{ "parameters": ..., "returnValue": ... }` envelope.
+The response's `console` field contains only the output from this request. For example, if the query returns three customers, the value is `"Active customers fetched: 3\n"`. A script that writes nothing returns `null` in this field.
 
 ## Update and explicitly commit a standalone call
 
@@ -41,7 +41,9 @@ Without `Transaction.commit()`, the change would be discarded when the standalon
 
 ## Run a script in an external transaction
 
-Here the caller rolls back the customer update. Replace the sample GUID with the ID of an active customer and send all three requests in the same session.
+When the calling application manages the transaction, it can inspect the changes made by the script before deciding whether to commit or roll them back.
+
+In this example, the script deactivates a customer and the caller rolls back the change. Replace the sample GUID with the ID of an active customer and send all three requests in the same session.
 
 **1. Start the transaction.** The response body contains the transaction ID as plain text.
 
@@ -53,10 +55,12 @@ Authorization: Bearer <access-token>
 { "model": "common" }
 ```
 
-**2. Run the script.** Replace `<transaction-id>` in both remaining requests with the ID from step 1. The script can update the customer, but the global `Transaction` object is unavailable.
+**2. Run the script.** Pass the ID from step 1 in the `TransactionId` header to run the script in the caller's transaction. Use the same header in step 3.
+
+The [`allowExternalEffects=false`](../../domain-api/operations/execute-script.md#external-effects) query parameter is **optional**. This example uses it because rolling back a customer update cannot undo an email or HTTP request. If you omit it, external effects remain enabled and the caller still controls the transaction.
 
 ```http
-POST /api/domain/odata/ExecuteScript
+POST /api/domain/odata/ExecuteScript?allowExternalEffects=false
 Content-Type: text/plain
 Authorization: Bearer <access-token>
 TransactionId: <transaction-id>
@@ -67,10 +71,12 @@ if (customer === null)
     throw new Error("Customer not found.");
 
 customer.Active = false;
-console.log("Customer change pending.");
+console.log("Customer active: " + customer.Active);
 ```
 
-**3. End the transaction.** Send this request to discard the update, even if the script failed.
+The `console` field shows `"Customer active: false\n"` while the change is still pending.
+
+**3. Roll back the change.** Send this request even if the script failed.
 
 ```http
 POST /api/domain/odata/EndTransaction
@@ -81,6 +87,4 @@ TransactionId: <transaction-id>
 { "commit": false }
 ```
 
-To save the change after a successful script run, use `{"commit": true}` in step 3 instead. Confirm that `EndTransaction` succeeds before reporting that the change was saved.
-
-[External transaction control](../../domain-api/operations/execute-script.md#external-transaction-control) applies to Domain changes. A rollback cannot undo external effects such as an email already sent.
+After rollback, the customer is still active. To save pending changes in an [external transaction](../../domain-api/operations/execute-script.md#external-transaction-control), use `{"commit": true}` in step 3 and confirm that `EndTransaction` succeeds.

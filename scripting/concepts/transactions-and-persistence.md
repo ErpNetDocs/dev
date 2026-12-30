@@ -12,7 +12,9 @@ Domain Model operations run in the Domain transaction associated with the script
 
 Compare [the two transaction modes](../../domain-api/operations/execute-script.md#transaction-control-from-javascript) or follow the [external transaction example](../examples/execute-script.md#run-a-script-in-an-external-transaction).
 
-Rolling back a Domain transaction only discards changes made in that transaction. For example, `Action.log` and `Action.error` write information messages in a separate transaction, and an external HTTP request cannot be rolled back. See [Action](../action/index.md) and [best practices](../best-practices.md).
+Rolling back a Domain transaction discards only changes made in that transaction. For example, [`Action.log` and `Action.error`](../action/index.md#logging-and-cancellation) save information messages separately. Use `console.log()` for output that should appear only in the `ExecuteScript` response.
+
+To preview changes, combine a `TransactionId` header with [`allowExternalEffects=false`](../../domain-api/operations/execute-script.md#external-effects) on each `ExecuteScript` request. The caller still needs to roll back with `EndTransaction`.
 
 ## Commit a managed-script call
 

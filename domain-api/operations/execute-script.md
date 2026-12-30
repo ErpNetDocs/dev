@@ -18,17 +18,11 @@ The calling application must authenticate to the Domain API, and the instance ne
 POST /api/domain/odata/ExecuteScript
 ```
 
+The optional [`allowExternalEffects`](#external-effects) query parameter defaults to `true`.
+
 ## Request body
 
-**Required.**
-The request body must contain **plain JavaScript source code**, encoded as UTF-8 text.
-
-> [!WARNING]
-> - The body is **not JSON**
-> - There are **no parameters**
-> - The entire request stream is interpreted as JavaScript
->
-> If the body is empty or whitespace, the action fails.
+Send the JavaScript source directly as UTF-8 text with `Content-Type: text/plain`. The entire body is treated as JavaScript. An empty or whitespace-only body produces an error.
 
 ## Example
 
@@ -88,11 +82,28 @@ The transaction stays open even if the script fails. Call `EndTransaction` with 
 - `{"commit": true}` saves all pending changes, including those from earlier requests.
 - `{"commit": false}` discards all pending changes, including any made before a script error.
 
-See [Run a script in an external transaction](../../scripting/examples/execute-script.md#run-a-script-in-an-external-transaction) for the complete request sequence.
+## External effects
+
+Rolling back a transaction cannot recall an email or undo a request to another service. To suppress these operations while a script runs, set `allowExternalEffects=false` on the request.
+
+```http
+POST /api/domain/odata/ExecuteScript?allowExternalEffects=false
+```
+
+The setting applies to this call only, including business rules that run in the same transaction. The script can still read and modify Domain data.
+
+| Operation | Behavior with `allowExternalEffects=false` |
+| --- | --- |
+| Email and webhooks | No email is sent and no webhook is queued. |
+| Real-time notifications and warnings | No event is delivered. Execution continues. |
+| `Action.http.get()` and `Action.http.post()` | No request is sent. The script receives a simulated HTTP 200 response with `isSuccess` set to `true` and an empty body. |
+
+Check that the [response body](../../scripting/action/api-reference.md#http-response) contains data before parsing it as JSON.
+
+For a [preview with rollback](../../scripting/examples/execute-script.md#run-a-script-in-an-external-transaction), pass a `TransactionId` as well. This gives the caller control over the transaction. End it with `{"commit": false}` even if the script fails.
 
 > [!IMPORTANT]
-> Rolling back a Domain transaction cannot undo external effects, such as an email already sent or an HTTP request to another service.
-
+> `allowExternalEffects=false` does not prevent commits. A rollback discards only changes in the caller's transaction. 
 ## Result
 
 On success, the action returns a JSON object with execution metadata and captured console output.
@@ -115,11 +126,15 @@ On success, the action returns a JSON object with execution metadata and capture
 - **sessionId** - Current session identifier
 - **transactionId** - Current in-memory transaction identifier, if any
 - **durationMs** - Script execution time in milliseconds
-- **console** - Output collected from the global `console` object, if used
+- **console** - Output from this request only, or `null` if the script did not call `console.log()`. Each call appends a newline.
+
+Each request starts with an empty console, even when it uses the same `TransactionId` as an earlier request. Output from a failed script is discarded.
 
 ## Error handling
 
-An empty request body, an uncaught JavaScript error, or a runtime limit violation produces an OData error response.
+Supply `allowExternalEffects` at most once, with a value of `true` or `false`. An invalid value or an empty request body produces an OData error before the script runs.
+
+An uncaught JavaScript error or a runtime limit violation also produces an OData error response.
 
 A script error does not undo an earlier standalone commit. If the script ran in an [external transaction](#external-transaction-control), call `EndTransaction` with `{"commit": false}` to discard all pending changes.
 
