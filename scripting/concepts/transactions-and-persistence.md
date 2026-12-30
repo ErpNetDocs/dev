@@ -6,8 +6,13 @@ Domain Model operations run in the Domain transaction associated with the script
 | --- | --- |
 | User business rule | The operation that triggered the rule controls its transaction. |
 | Calculated attribute | Do not use a value calculation as a commit mechanism. |
-| ExecuteScript | A standalone call does not commit implicitly; an external Domain API transaction is ended by its caller. |
+| `ExecuteScript` without `TransactionId` | The script must call `Transaction.commit()` to save changes. Any changes still pending when the script finishes are discarded. |
+| `ExecuteScript` with `TransactionId` | Only the caller can commit or roll back using `EndTransaction`. The script has no global `Transaction` object. |
 | Managed script | The invoking transaction controls whether Domain changes persist. |
+
+Compare [the two transaction modes](../../domain-api/operations/execute-script.md#transaction-control-from-javascript) or follow the [external transaction example](../examples/execute-script.md#run-a-script-in-an-external-transaction).
+
+Rolling back a Domain transaction only discards changes made in that transaction. For example, `Action.log` and `Action.error` write information messages in a separate transaction, and an external HTTP request cannot be rolled back. See [Action](../action/index.md) and [best practices](../best-practices.md).
 
 ## Commit a managed-script call
 
@@ -44,7 +49,3 @@ TransactionId: <transaction-id>
 ```
 
 If execution fails, end the transaction with `{"commit": false}` instead. A returned file ID does not prove that the file has been persisted; the commit can still fail.
-
-For a standalone `ExecuteScript` call, the exposed `Transaction` object can explicitly commit or roll back. If the call joins an externally managed Domain API transaction, do not use those methods inside the script; let the transaction owner end it. See the [operation reference](../../domain-api/operations/execute-script.md#external-transaction-control).
-
-Not every effect is part of the Domain transaction. For example, `Action.log` and `Action.error` write information messages in a separate transaction, and an external HTTP request cannot be rolled back. See [Action](../action/index.md) and [best practices](../best-practices.md).

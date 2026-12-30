@@ -50,7 +50,21 @@ console.log(`Fetched ${customers.Count} active customers.`);
 
 ## Transaction control from JavaScript
 
-The script runtime exposes a global `Transaction` object for the current Domain transaction. In a standalone `ExecuteScript` call, pending Domain changes are **not committed automatically**. Call `Transaction.commit()` in the script if they should persist, or `Transaction.rollback()` to discard them. For example:
+`ExecuteScript` never commits changes automatically. The `TransactionId` header determines who controls the transaction.
+
+| Behavior | Standalone call | With `TransactionId` |
+| --- | --- | --- |
+| Read and modify Domain data | Yes, subject to permissions | Yes, subject to permissions |
+| `Transaction.begin()` | Resets the current transaction | Unavailable |
+| `Transaction.commit()` | Saves pending changes | Unavailable |
+| `Transaction.rollback()` | Discards pending changes | Unavailable |
+| Who decides whether to save changes? | The script | The caller, using `EndTransaction` |
+
+### Standalone calls
+
+Without a `TransactionId` header, the script runs in its own transaction. Call `Transaction.commit()` to save changes. Any changes still pending when the script finishes are discarded.
+
+This example deactivates a customer and saves the change. Replace `<customer-id>` with an existing customer ID.
 
 ```js
 const customer = Domain.Crm.Sales.CustomersRepository.getById("<customer-id>");
@@ -61,35 +75,29 @@ customer.Active = false;
 Transaction.commit();
 ```
 
-Replace `<customer-id>` with an actual customer GUID. `Transaction.begin()` resets the current transaction by rolling it back; it does not open an independent nested transaction. Use these operations deliberately: a later rollback cannot undo changes already committed. Do not call them from a script running in an [externally managed transaction](#external-transaction-control).
+`Transaction.begin()` rolls back pending changes in the current transaction. It does not open a nested transaction. Neither `begin()` nor `rollback()` can undo an earlier commit.
 
 ## External transaction control
 
-`ExecuteScript` can execute **inside an externally managed Domain API transaction**.
+To include a script in a [Domain API transaction](../data-manipulation/transactions.md), call `BeginTransaction` and pass the returned ID in the `TransactionId` header of `ExecuteScript`. The script can read and modify pending changes from earlier requests in that transaction.
 
-If a transaction has been started beforehand using the `BeginTransaction` unbound action and its `TransactionId` is provided in the request headers, the script runs **within that existing transaction**. In this case:
+**Only the caller can commit or roll back.** The global `Transaction` object is unavailable to the script. Calling any of its methods raises a JavaScript `ReferenceError` with the message `Transaction is not defined`.
 
-- All changes are applied to the in-memory transaction dataset.
-- The script does not implicitly commit or end the transaction.
-- Final persistence is controlled externally via `EndTransaction` with `commit: true` or `commit: false`.
+The transaction stays open even if the script fails. Call `EndTransaction` with the same `TransactionId` and an explicit `commit` value.
 
-This allows `ExecuteScript` to be composed with other Domain API operations as part of a larger transactional workflow, where transaction lifecycle (begin, commit, rollback) is managed outside the script.
+- `{"commit": true}` saves all pending changes, including those from earlier requests.
+- `{"commit": false}` discards all pending changes, including any made before a script error.
 
-> [!WARNING]
-> **External transaction interaction**
->
-> When `ExecuteScript` runs inside a transaction started via `BeginTransaction`, the global `Transaction` object operates on that same transaction.
->
-> Calling `Transaction.begin()`, `Transaction.commit()`, or `Transaction.rollback()` from the script will directly affect the external transaction and may interfere with its lifecycle.  
-> This usage is **not recommended**. When a transaction is managed externally, control it only via the Domain API transaction actions.
+See [Run a script in an external transaction](../../scripting/examples/execute-script.md#run-a-script-in-an-external-transaction) for the complete request sequence.
 
-For more details about transaction lifecycle and management, see the [Domain API Transactions](../data-manipulation/transactions.md) documentation.
+> [!IMPORTANT]
+> Rolling back a Domain transaction cannot undo external effects, such as an email already sent or an HTTP request to another service.
 
 ## Result
 
 On success, the action returns a JSON object with execution metadata and captured console output.
 
-**Example response**
+**Example response for a request with `TransactionId`**
 
 ```json
 {
@@ -97,7 +105,7 @@ On success, the action returns a JSON object with execution metadata and capture
   "sessionId": "f3b2c8a7...",
   "transactionId": "9d1a4e2c...",
   "durationMs": 37,
-  "console": "Starting script\nProcessed 128 customers"
+  "console": "Starting script\nFetched 10 active customers.\n"
 }
 ```
 
@@ -111,13 +119,9 @@ On success, the action returns a JSON object with execution metadata and capture
 
 ## Error handling
 
-If script execution fails due to:
+An empty request body, an uncaught JavaScript error, or a runtime limit violation produces an OData error response.
 
-- empty request body
-- JavaScript runtime error
-- exceeded runtime constraints
-
-the action returns an OData error response and does not automatically commit pending Domain changes. An earlier explicit `Transaction.commit()` or external side effect cannot be undone by a later script error.
+A script error does not undo an earlier standalone commit. If the script ran in an [external transaction](#external-transaction-control), call `EndTransaction` with `{"commit": false}` to discard all pending changes.
 
 ---
 
