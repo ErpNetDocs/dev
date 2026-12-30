@@ -69,7 +69,7 @@ const url = `${webClientRoot}/folders/${path}`;
 
 Sharing a link does not change who can view or edit the file.
 
-If the file is missing or you don't have permission to open it, the Web Client opens the **Folders** landing page. You see the same page if a folder in the path is missing or inaccessible.
+If the file is missing or you don't have permission to open it, the Web Client opens the **Folders** landing page. You see the same page if a folder in the path is missing or inaccessible. For the corresponding Domain API response, see [Record not found](../domain-api/data-manipulation/error-handling.md#record-not-found).
 
 For **path-based links**, a file takes precedence over a subfolder with the same name. For example, `Reports/Sales` opens the file when you can access both. If you can access only the subfolder, the link opens that folder instead.
 

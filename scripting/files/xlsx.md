@@ -26,6 +26,9 @@ workbook.close();
 
 ## Create a temporary workbook
 
+> [!NOTE]
+> `Action.files.xlsx.createTemporary()` is available starting with ERP.net **27.1.2.49**.
+
 ```js
 const workbook = Action.files.xlsx.createTemporary({
     name: "Sales Report.xlsx",

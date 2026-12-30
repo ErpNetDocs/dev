@@ -5,6 +5,9 @@ description: Create a temporary file, workbook, or PDF for the current ERP.net u
 
 # Temporary files
 
+> [!NOTE]
+> `Action.files.createTemporaryFile()` and the `createTemporary()` methods for XLSX and PDF are available starting with ERP.net **27.1.2.49**.
+
 Use a temporary file for a report or export that the current user needs for a few days. @@name stores the file in the database and attaches it directly to the user. By default, the file expires after **seven days**.
 
 ## Create a file
@@ -52,7 +55,7 @@ const webClientRoot = "https://example.my.erp.net/cl";
 const url = `${webClientRoot}/folders/Systems_Core_ObjectFiles(${fileId})`;
 ```
 
-Only the creator and administrators can open the file (`AccessPermission = Creator`). Sharing the link grants no additional access.
+Only the creator and administrators can open the file (`AccessPermission = Creator`). Sharing the link grants no additional access. Desktop search shows only files you have permission to open.
 
 If you don't have the ID, you can **search by part of the filename**. Filenames are unique for each owner. If `Sales.csv` is already attached to your user account, @@name gives the next export a name such as `Sales(1).csv`. Searching for `Sales` finds both.
 
@@ -81,6 +84,6 @@ for (const match of matches)
 
 ## Expiration and cleanup
 
-@@name calculates `ExpirationTimeUtc` by adding `expiresInDays` to the creation time in UTC. For example, if you create `Sales.csv` on Monday at 10:00 UTC with `expiresInDays: 2`, it becomes eligible for deletion on Wednesday at 10:00 UTC.
+The Files SDK sets `ObjectFiles.ExpirationTimeUtc` by adding `expiresInDays` to the creation time in UTC. For example, if you create `Sales.csv` on Monday at 10:00 UTC with `expiresInDays: 2`, it becomes eligible for deletion on Wednesday at 10:00 UTC.
 
 The [Delete Expired Object Files](https://docs.erp.net/tech/advanced/jobs/J102225.html) job runs nightly by default. You can still open an expired file until the job deletes it. The job skips files without an expiration time, regardless of `purposeCode`.

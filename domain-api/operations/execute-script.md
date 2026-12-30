@@ -1,6 +1,7 @@
 # ExecuteScript
 
-> **Introduced in version:** `27.1.1.96`
+> [!NOTE]
+> The `ExecuteScript` action is available starting with ERP.net **27.1.1.96**. ERP.net **27.1.2.49** changes [transaction control](#external-transaction-control) and [console output](#result) and adds the optional [`allowExternalEffects` parameter](#external-effects).
 
 @@name Domain API defines an `ExecuteScript` endpoint which can be used to execute JavaScript code directly in the domain context.
 
@@ -73,9 +74,12 @@ Transaction.commit();
 
 ## External transaction control
 
+> [!NOTE]
+> Starting with ERP.net **27.1.2.49**, the `Transaction` object is unavailable to the script when you pass the `TransactionId` header. Only the caller can commit or roll back the transaction.
+
 To include a script in a [Domain API transaction](../data-manipulation/transactions.md), call `BeginTransaction` and pass the returned ID in the `TransactionId` header of `ExecuteScript`. The script can read and modify pending changes from earlier requests in that transaction.
 
-**Only the caller can commit or roll back.** The global `Transaction` object is unavailable to the script. Calling any of its methods raises a JavaScript `ReferenceError` with the message `Transaction is not defined`.
+Calls to `Transaction.begin()`, `Transaction.commit()`, or `Transaction.rollback()` raise a JavaScript `ReferenceError` with the message `Transaction is not defined`.
 
 The transaction stays open even if the script fails. Call `EndTransaction` with the same `TransactionId` and an explicit `commit` value.
 
@@ -83,6 +87,9 @@ The transaction stays open even if the script fails. Call `EndTransaction` with 
 - `{"commit": false}` discards all pending changes, including any made before a script error.
 
 ## External effects
+
+> [!NOTE]
+> ERP.net **27.1.2.49** introduces the optional `allowExternalEffects` query parameter. External effects remain enabled when you omit it.
 
 Rolling back a transaction cannot recall an email or undo a request to another service. To suppress these operations while a script runs, set `allowExternalEffects=false` on the request.
 
@@ -94,8 +101,8 @@ The setting applies to this call only, including business rules that run in the 
 
 | Operation | Behavior with `allowExternalEffects=false` |
 | --- | --- |
-| Email and webhooks | No email is sent and no webhook is queued. |
-| Real-time notifications and warnings | No event is delivered. Execution continues. |
+| Email and webhooks | No emails or webhooks are sent. |
+| Real-time notifications and warnings | Users receive no notifications or warnings. The script continues to run. |
 | `Action.http.get()` and `Action.http.post()` | No request is sent. The script receives a simulated HTTP 200 response with `isSuccess` set to `true` and an empty body. |
 
 Check that the [response body](../../scripting/action/api-reference.md#http-response) contains data before parsing it as JSON.
@@ -103,7 +110,8 @@ Check that the [response body](../../scripting/action/api-reference.md#http-resp
 For a [preview with rollback](../../scripting/examples/execute-script.md#run-a-script-in-an-external-transaction), pass a `TransactionId` as well. This gives the caller control over the transaction. End it with `{"commit": false}` even if the script fails.
 
 > [!IMPORTANT]
-> `allowExternalEffects=false` does not prevent commits. A rollback discards only changes in the caller's transaction. 
+> `allowExternalEffects=false` does not prevent commits. A rollback discards only changes in the caller's transaction.
+
 ## Result
 
 On success, the action returns a JSON object with execution metadata and captured console output.
@@ -124,7 +132,7 @@ On success, the action returns a JSON object with execution metadata and capture
 
 - **ok** - Always `true` on success
 - **sessionId** - Current session identifier
-- **transactionId** - Current in-memory transaction identifier, if any
+- **transactionId** - ID of the current transaction, if any
 - **durationMs** - Script execution time in milliseconds
 - **console** - Output from this request only, or `null` if the script did not call `console.log()`. Each call appends a newline.
 

@@ -1,6 +1,7 @@
 # ExecuteScript examples
 
-> **Introduced in version:** `27.1.1.96`
+> [!NOTE]
+> `ExecuteScript` is available starting with ERP.net **27.1.1.96**. The [external transaction example](#run-a-script-in-an-external-transaction) uses features introduced in **27.1.2.49**.
 
 Send JavaScript source as the body of each [`ExecuteScript` request](../../domain-api/operations/execute-script.md). The `BeginTransaction` and `EndTransaction` requests use JSON. The instance needs the [X21 Advanced BPM license](../concepts/security.md), and normal Domain permissions apply.
 
@@ -41,7 +42,10 @@ Without `Transaction.commit()`, the change would be discarded when the standalon
 
 ## Run a script in an external transaction
 
-When the calling application manages the transaction, it can inspect the changes made by the script before deciding whether to commit or roll them back.
+> [!NOTE]
+> Starting with ERP.net **27.1.2.49**, only the caller can commit or roll back a transaction supplied through `TransactionId`. This version also introduces the optional `allowExternalEffects` parameter.
+
+The calling application can inspect the changes made by the script before deciding whether to commit or roll them back.
 
 In this example, the script deactivates a customer and the caller rolls back the change. Replace the sample GUID with the ID of an active customer and send all three requests in the same session.
 

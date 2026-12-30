@@ -71,7 +71,7 @@ Conditions on different attributes are combined in the query. `customerType` abo
 
 ## Supported comparison forms
 
-Comparison names are case-insensitive. The scripting filter parser currently supports the following names for suitable attributes:
+Comparison names are case-insensitive. The comparisons you can use depend on the attribute type.
 
 | Comparison | Meaning | Example condition |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ Comparison names are case-insensitive. The scripting filter parser currently sup
 | `startsWith` | Prefix | `number: { startsWith: "C-" }` |
 | `endsWith` | Suffix | `number: { endsWith: "-EU" }` |
 
-The comparison must make sense for the attribute's type. Unknown comparison names throw an error; `greaterThan` and `lessThan` without `OrEqual` are not currently supported by this scripting parser.
+Unknown comparison names raise an error. For ranges, use `greaterThanOrEqual` and `lessThanOrEqual`. The shorter forms `greaterThan` and `lessThan` are unsupported.
 
 ### A list of values
 
@@ -174,7 +174,7 @@ const matches = Domain.Crm.Sales.CustomersRepository.query({
 }, { fetch: 20 });
 ```
 
-Confirm the custom property's code in your instance. If the name does not resolve to an attribute, the current parser silently ignores that condition.
+Check the custom property's code in your instance. If the field name is incorrect, `query()` ignores that condition and may return more records than you expect.
 
 ## Include null values
 
@@ -208,6 +208,17 @@ const sameReferenceFilter = Domain.Crm.Sales.CustomersRepository.query({
 }, { fetch: 20 });
 ```
 
+This query returns customers whose start date falls in July 2025 or is blank.
+
+```js
+const julyOrUndated = Domain.Crm.Sales.CustomersRepository.query({
+    fromDate: [
+        { greaterThanOrEqual: new Date(2025, 6, 1), includeNulls: true },
+        { lessThanOrEqual: new Date(2025, 6, 31) }
+    ]
+}, { fetch: 20 });
+```
+
 ## Combine the forms
 
 This query combines scalar equality, reference equality, an inclusive date range, nullable reference matching, and a result limit. Assume `customerType` and `person` were retrieved earlier:
@@ -224,9 +235,12 @@ const customers = Domain.Crm.Sales.CustomersRepository.query({
 }, { fetch: 10 });
 ```
 
-Without `fetch`, the current scripting query path caps results at 1,000. `fetch` is a result-size limit, not paging or ordering. A limit does not imply a stable first page.
+By default, `query()` returns up to 1,000 records. `fetch` limits the number of records returned. It does not specify their order or provide paging.
 
 ## Grouping and aggregation
+
+> [!NOTE]
+> These examples require ERP.net **27.1.2.49** or later.
 
 Use [`aggregate()`](../domain-model/grouping.md) to calculate summaries in the database. The following examples show how changing `groupBy` changes what each row represents.
 

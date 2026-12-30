@@ -2,9 +2,10 @@
 
 `Action.files` provides transaction-bound access to ERP.net folders and attached files. It is available to scripts through the global `Action` object; there is no library to import. Use it to look up resources, query bounded pages, or create and modify embedded files.
 
-ERP.net stores files as [Systems.Core.ObjectFiles](https://docs.erp.net/model/entities/Systems.Core.ObjectFiles.html) records. A file can belong to a folder or attach directly to an aggregate-root Domain entity through its extensible data object.
+ERP.net stores files as [Systems.Core.ObjectFiles](https://docs.erp.net/model/entities/Systems.Core.ObjectFiles.html) records. A file can belong to a folder or be attached directly to a Domain record.
 
-For a report or export that the current user needs for a limited time, use [temporary files](temporary-files.md). The SDK assigns the owner and sets an expiration time automatically.
+> [!NOTE]
+> Starting with ERP.net **27.1.2.49**, scripts can create [temporary files](temporary-files.md) for the current user. The SDK sets the owner and expiration time automatically.
 
 ## Look up and query resources
 
@@ -31,7 +32,7 @@ do {
 } while (page.hasMore);
 ```
 
-Replace the sample `folderId` with one obtained from the current script context. In a managed script, it could be declared in the [parameter schema](../configuration/parameters.md); in a business rule, it could come from `subject`. Query results are ordered by name and ID for stable paging; if files change while paging, repeat the search when a stable snapshot is needed.
+Replace the sample `folderId` with a folder ID from your script. A managed script can accept it as a [parameter](../configuration/parameters.md). A business rule can get it from `subject`. If files change while you page through the results, repeat the search to get an up-to-date list.
 
 To find files across accessible owners, or narrow a search to one entity:
 

@@ -46,7 +46,8 @@ const responseBody = response.body;
 
 `Action.http.post(url, body, headers)` sends a string body. Use explicit content-type headers when posting JSON; check the response before using it. Avoid hard-coding secrets in script source.
 
-With [`allowExternalEffects=false`](../../domain-api/operations/execute-script.md#external-effects), `ExecuteScript` simulates a successful response with an empty body. Check the body before parsing it as JSON.
+> [!NOTE]
+> Starting with ERP.net **27.1.2.49**, you can pass [`allowExternalEffects=false`](../../domain-api/operations/execute-script.md#external-effects) to `ExecuteScript`. HTTP calls then return an empty 200 response without contacting the service. Check the body before parsing it as JSON.
 
 ## Files and documents
 

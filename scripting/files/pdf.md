@@ -22,6 +22,9 @@ Page numbers are **one-based**. Coordinates and page dimensions are in points; t
 
 ## Create a temporary PDF
 
+> [!NOTE]
+> `Action.files.pdf.createTemporary()` is available starting with ERP.net **27.1.2.49**.
+
 ```js
 const pdf = Action.files.pdf.createTemporary({ name: "Report.pdf" });
 pdf.page(1).drawText("Sales report", 40, 60, 14);

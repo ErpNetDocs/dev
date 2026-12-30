@@ -6,6 +6,7 @@ The status code tells the caller what to do with it:
 
 | Status | Meaning | What to do |
 |---|---|---|
+| **404** Not Found | A [lookup by ID](#record-not-found) found no record visible to the caller. | Check the ID and the caller's access to the record. |
 | **500** Internal Server Error | The operation failed. | Read the body, fix the request or the data. Retrying the same request will fail the same way. |
 | **503** Service Unavailable | No license is available for the request. | Wait and retry. The response carries a `Retry-After` header with the suggested delay in seconds. |
 | **429** Too Many Requests | A [request rate limit](https://docs.erp.net/tech/advanced/web-sites/rate-limits.html) or the [open-transaction limit](transactions.md#concurrent-open-transactions) was exceeded. | Back off for request limits; close an existing transaction before retrying `BeginTransaction` when the open-transaction limit is reached. |
@@ -46,6 +47,13 @@ Response: `500 Internal Server Error`
   }
 }
 ```
+
+## Record not found
+
+> [!NOTE]
+> Starting with ERP.net **27.1.2.49**, a lookup by ID that finds no accessible record returns `404 Not Found`. The error message in the JSON body is unchanged.
+
+For example, `GET Systems_Core_ObjectFiles(<file-id>)` returns `404` both when the file is missing and when you lack permission to open it. Check the file ID and your access permissions.
 
 ## No License Available
 

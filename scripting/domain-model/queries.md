@@ -1,6 +1,6 @@
 # Query Domain entities
 
-Use a repository's `query(filter, options)` method for bounded searches. A filter object names attributes or references; `fetch` limits the number of returned entities. Without `fetch`, the scripting query path currently caps results at 1,000. Prefer a specific filter and a smaller limit for interactive calls. The sample filter values below are literals; a real script can obtain them from its own [execution context](../concepts/execution-context-and-results.md).
+Use a repository's `query(filter, options)` method to find records by attribute or reference. By default, `query()` returns up to 1,000 records. For interactive calls, use a specific filter and set a smaller `fetch` limit. You can use literal values as shown below or get them from the script's [execution context](../concepts/execution-context-and-results.md).
 
 ```js
 const customers = Domain.Crm.Sales.CustomersRepository.query(
@@ -10,7 +10,7 @@ const customers = Domain.Crm.Sales.CustomersRepository.query(
 
 The query returns Domain entities. For a managed script's result, select plain values rather than returning entity objects; see [Find customers by number prefix](../examples/managed-scripts/domain-data.md#find-customers-by-number-prefix).
 
-In this example, `customers.length` can never exceed 10. To count **all** customers whose number starts with `C-`, use [`aggregate()`](grouping.md#count-active-customers) with the same filter.
+In this example, `customers.length` can never exceed 10. Starting with ERP.net **27.1.2.49**, use [`aggregate()`](grouping.md#count-active-customers) with the same filter to count **all** matching customers.
 
 ## Filter forms
 
@@ -26,7 +26,7 @@ const active = Domain.Crm.Sales.CustomersRepository.query({
 }, { fetch: 10 });
 ```
 
-The scripting filter parser supports these comparison names for suitable attributes: `equals`, `in`, `greaterThanOrEqual`, `lessThanOrEqual`, `like`, `contains`, `startsWith`, and `endsWith`. Comparison names are case-insensitive. For example:
+Depending on the attribute, you can use `equals`, `in`, `greaterThanOrEqual`, `lessThanOrEqual`, `like`, `contains`, `startsWith`, and `endsWith`. Comparison names are case-insensitive. This example matches customer numbers that start with `C-`.
 
 ```js
 const numbered = Domain.Crm.Sales.CustomersRepository.query({
@@ -62,7 +62,7 @@ const orders = Domain.Crm.Sales.SalesOrdersRepository.query({
 }, { fetch: 20 });
 ```
 
-To find orders for several customers, pass the customer objects to `in`. This example selects up to ten customers and then retrieves up to twenty orders across those customers.
+To find orders for any of several customers, pass the customer objects to `in`. This example selects up to ten customers and then retrieves up to twenty orders across those customers.
 
 ```js
 const selectedCustomers = Domain.Crm.Sales.CustomersRepository.query(

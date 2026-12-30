@@ -6,7 +6,7 @@ The global `Domain` object gives JavaScript scripts access to ERP.net entity rep
 | --- | --- |
 | Find a record by ID, create a record, or change its values | [Entity operations](entity-operations.md) |
 | Find customers whose numbers start with a given prefix | [Queries and filters](queries.md) |
-| Count customers or calculate sales totals by customer and currency | [Grouping and aggregation](grouping.md) |
+| Count customers or calculate sales totals by customer and currency | [Grouping and aggregation](grouping.md) (from **27.1.2.49**) |
 | Work with amounts, quantities, multilingual strings, and custom properties | [Special types](special-types.md) |
 
 The repository operations are shared, but the source of an input is not. A user business rule or calculated attribute may have a `subject`; a managed script receives declared values through `args`; freeform `ExecuteScript` supplies its source directly. See [Execution context](../concepts/execution-context-and-results.md).

@@ -7,14 +7,14 @@ Domain Model operations run in the Domain transaction associated with the script
 | User business rule | The operation that triggered the rule controls its transaction. |
 | Calculated attribute | Do not use a value calculation as a commit mechanism. |
 | `ExecuteScript` without `TransactionId` | The script must call `Transaction.commit()` to save changes. Any changes still pending when the script finishes are discarded. |
-| `ExecuteScript` with `TransactionId` | Only the caller can commit or roll back using `EndTransaction`. The script has no global `Transaction` object. |
+| `ExecuteScript` with `TransactionId` | The caller must use `EndTransaction` to commit or roll back, even if the script fails. |
 | Managed script | The invoking transaction controls whether Domain changes persist. |
 
 Compare [the two transaction modes](../../domain-api/operations/execute-script.md#transaction-control-from-javascript) or follow the [external transaction example](../examples/execute-script.md#run-a-script-in-an-external-transaction).
 
 Rolling back a Domain transaction discards only changes made in that transaction. For example, [`Action.log` and `Action.error`](../action/index.md#logging-and-cancellation) save information messages separately. Use `console.log()` for output that should appear only in the `ExecuteScript` response.
 
-To preview changes, combine a `TransactionId` header with [`allowExternalEffects=false`](../../domain-api/operations/execute-script.md#external-effects) on each `ExecuteScript` request. The caller still needs to roll back with `EndTransaction`.
+To preview changes, you can also set [`allowExternalEffects=false`](../../domain-api/operations/execute-script.md#external-effects) on each `ExecuteScript` request. This optional parameter is available from ERP.net **27.1.2.49**. It suppresses emails, webhooks, real-time notifications, and outbound HTTP requests. The caller must still roll back the transaction to discard the changes.
 
 ## Commit a managed-script call
 

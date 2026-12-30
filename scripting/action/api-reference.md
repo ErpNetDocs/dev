@@ -44,6 +44,7 @@ const responseBody = response.body;
 
 Multiple HTTP headers are separated by newline characters in the headers string. `isSuccess` indicates a 2xx status. Do not put credentials into scripts unless their storage and access are separately secured.
 
-When [`ExecuteScript` disables external effects](../../domain-api/operations/execute-script.md#external-effects), both HTTP methods return a simulated response without contacting the service. In that case, `isSuccess` is `true`, `statusCode` is `200`, `body` is an empty string and `errorMessage` is `null`.
+> [!NOTE]
+> Starting with ERP.net **27.1.2.49**, [`ExecuteScript?allowExternalEffects=false`](../../domain-api/operations/execute-script.md#external-effects) simulates both HTTP methods without contacting the service. The response has `isSuccess: true`, `statusCode: 200`, `body: ""`, and `errorMessage: null`.
 
 For method behavior and contextual examples, see the [Action guide](index.md). For file-specific methods, see the [Files SDK](../files/index.md).
