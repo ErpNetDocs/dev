@@ -342,7 +342,22 @@ An explicit positive integer in the Domain API site's settings overrides the def
 }
 ```
 
-An open transaction counts toward the limit between requests. When the limit is reached, `BeginTransaction` returns HTTP 429 with the message "Maximum allowed transactions for this session have been reached." Close an existing transaction before retrying. `SessionConcurrentRequests` separately limits simultaneous HTTP requests.
+An open transaction counts toward the limit between requests. When the limit is reached, `BeginTransaction` returns HTTP 429 with the message "Maximum allowed transactions for this session have been reached." Close an existing transaction before retrying.
+
+### Concurrent HTTP requests
+
+By default, the Domain API processes **1 request at a time per session**. Starting with ERP.net **27.1.2.49**, up to **5 more requests** can wait in that session's queue.
+
+| ERP.net version | Running requests per session (default) | Queue capacity per session |
+|-----------------|---------------------------------------:|---------------------------:|
+| 27.1 builds before **27.1.2.49** | 1 | 0 |
+| **27.1.2.49** and later | 1 | 5 |
+
+If seven requests arrive in the same session before the first finishes, requests 2 through 6 wait in order and request 7 receives HTTP 429 (Too Many Requests). Wait for a request to finish before retrying.
+
+A positive value for [`RateLimits.SessionConcurrentRequests`](https://docs.erp.net/tech/advanced/web-sites/rate-limits.html#sessionconcurrentrequests) changes how many requests can run at once. The queue still holds 5 requests.
+
+Requests with different transaction IDs share the same session queue. An open transaction uses no request slot between calls. Send requests for the same transaction in sequence.
 
 ### Transaction lifespan and management
 
