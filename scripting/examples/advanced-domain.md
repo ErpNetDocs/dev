@@ -1,8 +1,8 @@
 # Advanced Domain examples
 
-These JavaScript fragments extend the [basic Domain examples](basic-domain.md) with object initializers and the full set of currently supported scripting query comparisons. Obtain placeholder objects such as `customerType` and `person` from the relevant [execution context](../concepts/execution-context-and-results.md) or retrieve them by ID before using them. Each `fetch` value is deliberately small; adjust it only after checking the expected result set.
+These JavaScript fragments extend the [basic Domain examples](basic-domain.md) with object initializers, query filters, and [grouping and aggregation](#grouping-and-aggregation). Obtain placeholder objects such as `customerType` and `person` from the relevant [execution context](../concepts/execution-context-and-results.md) or retrieve them by ID before using them. Each `fetch` value is deliberately small; adjust it only after checking the expected result set.
 
-The query filter names refer to Domain attributes or references, not arbitrary JavaScript properties. An unrecognized field name is currently ignored and can broaden a query. Verify names against the [Domain Model reference](https://docs.erp.net/model/entities/index.html), especially before an update or deletion.
+Use attribute and reference names from the [Domain Model reference](https://docs.erp.net/model/entities/index.html). Check the records a `query()` returns before updating or deleting them. A misspelled field can leave out a filter condition. See [Queries and filters](../domain-model/queries.md#references-nulls-and-custom-properties).
 
 ## Object initializers
 
@@ -73,10 +73,10 @@ Conditions on different attributes are combined in the query. `customerType` abo
 
 Comparison names are case-insensitive. The scripting filter parser currently supports the following names for suitable attributes:
 
-| Comparison | Meaning | Example condition on a customer attribute |
+| Comparison | Meaning | Example condition |
 | --- | --- | --- |
 | `equals` | Exact value | `number: { equals: "C-001" }` |
-| `in` | One of several values | `number: { in: ["C-001", "C-002"] }` |
+| `in` | Any of the listed customer types | `customerType: { in: [retail, wholesale] }` |
 | `greaterThanOrEqual` | Lower inclusive bound | `fromDate: { greaterThanOrEqual: new Date(2025, 6, 1) }` |
 | `lessThanOrEqual` | Upper inclusive bound | `thruDate: { lessThanOrEqual: new Date(2025, 6, 31) }` |
 | `like` | SQL-style pattern | `number: { like: "C-%" }` |
@@ -88,13 +88,27 @@ The comparison must make sense for the attribute's type. Unknown comparison name
 
 ### A list of values
 
-Use `in` when any of several exact values is acceptable:
+Use `in` to match any value in a list. Check that the field supports multiple values. For example, the `CustomerType` reference supports this comparison. The customer's `Number` field supports only a single exact value or a pattern.
+
+Here, `retail` and `wholesale` are customer type objects retrieved earlier in the script.
 
 ```js
-const selected = Domain.Crm.Sales.CustomersRepository.query({
-    number: { in: ["C-001", "C-002"] }
+const customers = Domain.Crm.Sales.CustomersRepository.query({
+    customerType: { in: [retail, wholesale] }
 }, { fetch: 20 });
 ```
+
+For a text field such as a file's `PurposeCode`, pass strings instead.
+
+```js
+const files = Domain.Systems.Core.ObjectFilesRepository.query({
+    PurposeCode: { in: ["operator/report", "operator/export"] }
+}, { fetch: 20 });
+```
+
+If the list comes from another query, [check for an empty list](../domain-model/queries.md#references-nulls-and-custom-properties) before filtering by reference.
+
+For nullable numbers and dates, use the array shorthand on fields that support multiple values. For example, `{ LineNo: [1, 2] }` matches document fulfillments for either line number.
 
 ### Date or number range
 
@@ -211,6 +225,73 @@ const customers = Domain.Crm.Sales.CustomersRepository.query({
 ```
 
 Without `fetch`, the current scripting query path caps results at 1,000. `fetch` is a result-size limit, not paging or ordering. A limit does not imply a stable first page.
+
+## Grouping and aggregation
+
+Use [`aggregate()`](../domain-model/grouping.md) to calculate summaries in the database. The following examples show how changing `groupBy` changes what each row represents.
+
+### Count active customers by type
+
+```js
+const activeByType = Domain.Crm.Sales.CustomersRepository.aggregate({
+    filter: { Active: true },
+    groupBy: ["CustomerType"],
+    aggregates: {
+        CustomerCount: { count: true }
+    }
+});
+```
+
+The filter excludes inactive customers before counting. Each row contains a `CustomerType` reference and a `CustomerCount`. Active customers without a type form a separate group where `CustomerType` is `null`.
+
+### Calculate sales by product and currency
+
+For each product sold in January 2026, calculate the sales amount and the number of different customers who bought it. Group by currency as well so that amounts in different currencies stay separate.
+
+```js
+const sales = Domain.Crm.Sales.SalesAnalyticsRepository;
+const january = {
+    DocumentDate: [
+        { greaterThanOrEqual: new Date(2026, 0, 1) },
+        { lessThanOrEqual: new Date(2026, 0, 31) }
+    ]
+};
+
+const byProduct = sales.aggregate({
+    filter: january,
+    groupBy: ["Product", "DocumentCurrency"],
+    aggregates: {
+        SalesAmount: { sum: "LineAmount" },
+        CustomerCount: { countDistinct: "Customer" }
+    }
+});
+```
+
+Suppose Alice buys EUR 10 of product A and EUR 15 of product B. Bob buys another EUR 20 of product A. The result has two rows.
+
+| Product | DocumentCurrency | SalesAmount | CustomerCount |
+| --- | --- | ---: | ---: |
+| A | EUR | 30 | 2 |
+| B | EUR | 15 | 1 |
+
+The table shows `row.Product.PartNumber` and `row.DocumentCurrency.CurrencySign` for the two reference fields.
+
+### Count customers across all products
+
+Adding the two customer counts gives 3 because Alice bought both products. To count each customer once for the whole month, reuse `sales` and `january` from the previous example and omit `groupBy`.
+
+```js
+const totals = sales.aggregate({
+    filter: january,
+    aggregates: {
+        CustomerCount: { countDistinct: "Customer" }
+    }
+});
+
+const uniqueCustomers = totals[0]?.CustomerCount ?? 0;
+```
+
+For the same sales, `uniqueCustomers` is **2**. If no sales match the filter, the expression returns 0.
 
 ## Flexible values
 

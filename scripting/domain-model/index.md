@@ -2,7 +2,12 @@
 
 The global `Domain` object gives JavaScript scripts access to ERP.net entity repositories. Use it to retrieve, query, create, update, or delete Domain objects. The available entities and attributes are described in the [Domain Model reference](https://docs.erp.net/model/entities/index.html).
 
-Start with [entity operations](entity-operations.md), then use [queries and filters](queries.md) for bounded searches. [Special types](special-types.md) covers custom properties, multilingual strings, amounts, and quantities.
+| To do this | See |
+| --- | --- |
+| Find a record by ID, create a record, or change its values | [Entity operations](entity-operations.md) |
+| Find customers whose numbers start with a given prefix | [Queries and filters](queries.md) |
+| Count customers or calculate sales totals by customer and currency | [Grouping and aggregation](grouping.md) |
+| Work with amounts, quantities, multilingual strings, and custom properties | [Special types](special-types.md) |
 
 The repository operations are shared, but the source of an input is not. A user business rule or calculated attribute may have a `subject`; a managed script receives declared values through `args`; freeform `ExecuteScript` supplies its source directly. See [Execution context](../concepts/execution-context-and-results.md).
 

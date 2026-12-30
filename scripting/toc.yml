@@ -19,6 +19,8 @@
       href: domain-model/entity-operations.md
     - name: Queries and filters
       href: domain-model/queries.md
+    - name: Grouping and aggregation
+      href: domain-model/grouping.md
     - name: Special types
       href: domain-model/special-types.md
   - name: Action object
