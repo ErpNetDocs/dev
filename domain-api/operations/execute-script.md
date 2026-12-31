@@ -114,9 +114,12 @@ For a [preview with rollback](../../scripting/examples/execute-script.md#run-a-s
 
 ## Result
 
-On success, the action returns a JSON object with execution metadata and captured console output.
+> [!NOTE]
+> Starting with @@name **27.1.2.50**, successful responses include `statementsExecuted`, `allocatedBytes`, and `limits`.
 
-**Example response for a request with `TransactionId`**
+Each response reports statistics and console output for one request, even when several requests share a `TransactionId`.
+
+**Example response with `TransactionId`**
 
 ```json
 {
@@ -126,24 +129,30 @@ On success, the action returns a JSON object with execution metadata and capture
   "durationMs": 150,
   "statementsExecuted": 3,
   "allocatedBytes": 846920,
+  "limits": {
+    "timeoutMs": 50000,
+    "maxStatements": 5000000,
+    "totalMemoryBytes": 2000000000
+  },
   "console": "Starting script\nFetched 10 active customers.\n"
 }
 ```
 
-**Fields**
+| Measurement | Corresponding limit | Default limit |
+| --- | --- | ---: |
+| Execution time (`durationMs`) | `limits.timeoutMs` | 50,000 ms (50 seconds) |
+| JavaScript statements (`statementsExecuted`) | `limits.maxStatements` | 5,000,000 |
+| Managed bytes allocated (`allocatedBytes`) | `limits.totalMemoryBytes` | 2,000,000,000 bytes (2 GB) |
 
-- **ok** - Always `true` on success
-- **sessionId** - Current session identifier
-- **transactionId** - ID of the current transaction, if any
-- **durationMs** - Script execution time in milliseconds
-- **statementsExecuted** - Number of JavaScript statements executed
-- **allocatedBytes** - Managed bytes allocated on the executing thread, including allocations by @@name operations called from the script
-- **console** - Output from this request only, or `null` if the script did not call `console.log()`. Each call appends a newline.
+`allocatedBytes` counts all managed allocations on the executing thread, including those made by @@name operations that the script calls. Memory freed during the request still counts, so the total can exceed peak memory usage. The value is `null` if allocation statistics are unavailable.
 
-> [!NOTE]
-> `statementsExecuted` and `allocatedBytes` are available starting with @@name **27.1.2.50**. `allocatedBytes` includes memory freed during execution, so it can exceed peak memory usage.
+`ExecuteScript` has a single allocation limit. The separate [200 MB script limit](../../scripting/best-practices.md#javascript-memory-limits) applies only to stored JavaScript.
 
-Each request starts with an empty console, even when it uses the same `TransactionId` as an earlier request. Output from a failed script is discarded.
+**Other response fields**
+
+- `ok` is `true` on success.
+- `sessionId` identifies the current session. `transactionId` identifies the current transaction, if any.
+- `console` contains the output of this request, or `null` if the script logged nothing. Each `console.log()` call appends a newline. Output from a failed script is discarded.
 
 ## Error handling
 

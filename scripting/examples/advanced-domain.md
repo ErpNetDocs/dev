@@ -240,7 +240,7 @@ By default, `query()` returns up to 1,000 records. `fetch` limits the number of 
 ## Grouping and aggregation
 
 > [!NOTE]
-> These examples require ERP.net **27.1.2.49** or later.
+> Starting with @@name **27.1.2.49**, the Scripting SDK supports grouping and aggregation.
 
 Use [`aggregate()`](../domain-model/grouping.md) to calculate summaries in the database. The following examples show how changing `groupBy` changes what each row represents.
 

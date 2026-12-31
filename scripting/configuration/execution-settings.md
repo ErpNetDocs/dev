@@ -16,7 +16,7 @@ Set a managed script's `ExecutionSettings` field to a JSON object to request str
 | Property | What it limits |
 | --- | --- |
 | `timeoutMilliseconds` | Time spent executing one script. |
-| `memoryLimitMb` | Script runtime memory. |
+| `memoryLimitMb` | Total memory allocated during one run, in MB. |
 | `maximumScriptSizeKb` | UTF-8 size of the script body. |
 | `maximumInputSizeKb` | UTF-8 size of supplied and normalized JSON arguments. |
 | `maximumOutputSizeKb` | UTF-8 size of the serialized result envelope. |
@@ -26,19 +26,19 @@ Set a managed script's `ExecutionSettings` field to a JSON object to request str
 
 ## Current managed-script defaults
 
-When no stricter setting is supplied, the current production runtime options are:
+> [!NOTE]
+> Starting with @@name **27.1.2.50**, managed scripts have [two memory limits](../best-practices.md#javascript-memory-limits). Use `memoryLimitMb` to lower the total allocation limit. You cannot change the **200 MB** script limit through `ExecutionSettings`.
 
 | Limit | Default |
 | --- | ---: |
 | Execution timeout | 5 seconds |
-| Runtime memory | 200 MB |
+| Script allocations | 200 MB |
+| Total allocations, including the script | 2 GB |
 | Executable statements | 500,000 |
 | Script source | 1,024 KB |
 | Serialized input | 256 KB |
 | Serialized output | 1,024 KB |
 | Processed file | 20 MB |
-
-These are code defaults, not a promise that every host uses the same values. Development/debug builds use a longer default timeout. A deployment can impose a stricter effective limit. The statement count is a platform limit, not an `ExecutionSettings` JSON property.
 
 ## Examples
 

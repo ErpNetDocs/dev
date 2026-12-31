@@ -6,6 +6,18 @@ Scripts run with the current invocation's Domain transaction and permissions, no
 
 Execution limits depend on the feature and its host. A managed script may tighten platform limits for time, memory, source, input/output, and processed files with [execution settings](configuration/execution-settings.md), but cannot relax them. Large loops, unbounded queries, and oversized files may fail even when the script source is valid.
 
+## JavaScript memory limits
+
+> [!NOTE]
+> Starting with @@name **27.1.2.50**, JavaScript in user business rules, calculated attributes, and managed scripts has separate limits for script and total allocations. Earlier versions counted all allocations toward a single **200 MB** limit.
+
+| Where the script runs | Script allocations | Total allocations |
+| --- | ---: | ---: |
+| User business rule, calculated attribute, or managed script | 200 MB | 2 GB |
+| [Domain API `ExecuteScript`](../domain-api/operations/execute-script.md#result) | No separate limit | 2 GB |
+
+The limits apply per run and count all bytes allocated, even if the memory is freed during execution. The total includes the script's allocations.
+
 ## Data and transactions
 
 - Filter Domain queries and specify a reasonable `fetch` limit. The scripting query interface is restricted; validate that a filter actually narrows the result. See [Query Domain entities](domain-model/queries.md).

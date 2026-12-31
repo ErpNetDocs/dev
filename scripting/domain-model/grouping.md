@@ -6,7 +6,7 @@ description: Count matching records and calculate sales totals by customer and c
 # Grouping and aggregation
 
 > [!NOTE]
-> The Scripting SDK supports `aggregate()` starting with ERP.net **27.1.2.49**.
+> Starting with @@name **27.1.2.49**, the Scripting SDK supports grouping and aggregation.
 
 Use `aggregate()` to calculate totals, counts, or other summaries in the database. The script receives an **array of summary rows**. You can summarize thousands of records without loading those records into JavaScript.
 
