@@ -123,7 +123,9 @@ On success, the action returns a JSON object with execution metadata and capture
   "ok": true,
   "sessionId": "f3b2c8a7...",
   "transactionId": "9d1a4e2c...",
-  "durationMs": 37,
+  "durationMs": 150,
+  "statementsExecuted": 3,
+  "allocatedBytes": 846920,
   "console": "Starting script\nFetched 10 active customers.\n"
 }
 ```
@@ -134,7 +136,12 @@ On success, the action returns a JSON object with execution metadata and capture
 - **sessionId** - Current session identifier
 - **transactionId** - ID of the current transaction, if any
 - **durationMs** - Script execution time in milliseconds
+- **statementsExecuted** - Number of JavaScript statements executed
+- **allocatedBytes** - Managed bytes allocated on the executing thread, including allocations by @@name operations called from the script
 - **console** - Output from this request only, or `null` if the script did not call `console.log()`. Each call appends a newline.
+
+> [!NOTE]
+> `statementsExecuted` and `allocatedBytes` are available starting with @@name **27.1.2.50**. `allocatedBytes` includes memory freed during execution, so it can exceed peak memory usage.
 
 Each request starts with an empty console, even when it uses the same `TransactionId` as an earlier request. Output from a failed script is discarded.
 

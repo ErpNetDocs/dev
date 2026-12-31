@@ -4,7 +4,7 @@
   Scripts can now [group and aggregate records](../../scripting/domain-model/grouping.md) and [create temporary files](../../scripting/files/temporary-files.md). [Reference filters](../../scripting/domain-model/queries.md#references-nulls-and-custom-properties) support `in` for multiple values and reject operators other than `equals` and `in`.
 
 - [**ExecuteScript**](../../domain-api/operations/execute-script.md) (27.1.2.49)
-  With [`TransactionId`](../../domain-api/operations/execute-script.md#external-transaction-control), only the caller can now commit or roll back. Set [`allowExternalEffects=false`](../../domain-api/operations/execute-script.md#external-effects) to suppress emails, webhooks, HTTP requests and real-time notifications.
+  With [`TransactionId`](../../domain-api/operations/execute-script.md#external-transaction-control), only the caller can now commit or roll back. Set [`allowExternalEffects=false`](../../domain-api/operations/execute-script.md#external-effects) to suppress emails, webhooks, HTTP requests and real-time notifications. Starting with **27.1.2.50**, the [response](../../domain-api/operations/execute-script.md#result) includes `statementsExecuted` and `allocatedBytes`.
 
 - [**Domain API lookups by ID**](../../domain-api/data-manipulation/error-handling.md#record-not-found) (27.1.2.49)
   For missing or inaccessible records, the Domain API now returns `404` instead of `500`.
