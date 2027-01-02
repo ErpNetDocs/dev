@@ -4,6 +4,8 @@
   href: filter.md
 - name: $select
   href: select.md
+- name: propertysets
+  href: propertysets.md
 - name: $search
   href: search.md
 - name: options

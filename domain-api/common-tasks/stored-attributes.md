@@ -44,7 +44,7 @@ The examples use the Color field on product `CHAIR-01`. Replace the example host
 
 ### Read a value
 
-A default product response omits custom properties. Use `$select=PartNumber,customproperties` to retrieve the part number and [all custom properties](../querying-data/query-options/select.md#select-attribute-groups) for each product. To request just the part number and color, use the field name `CustomProperty_color`.
+The Domain API omits custom properties by default. To read a product's part number and color, include `PartNumber` and `CustomProperty_color` in `$select`.
 
 ```http
 GET /api/domain/odata/General_Products_Products(59098bcf-f331-478f-91c2-f5520590f534)?$select=PartNumber,CustomProperty_color HTTP/1.1
@@ -66,6 +66,8 @@ Find `CustomProperty_color` in the product response and read its `Value`. This p
 ```
 
 The API uses a JSON object so it can return more than the saved text. `ValueId` can identify the selected item when the field uses a list. `Description` can contain its display label in multiple languages. In this example, the field has just a text value, so both are `null`. See [Custom Property Value](../complex-types/custom-property-value.md).
+
+To read the part number and [all custom properties](../querying-data/query-options/propertysets.md) for the product, use `$select=PartNumber&propertysets=customproperties`.
 
 ### Filter by a property
 

@@ -1,5 +1,8 @@
 # Version 27.1
 
+- [**Domain API property sets**](../../domain-api/querying-data/query-options/propertysets.md) (27.1.2.52)
+  The new `propertysets` query option lets you request default properties, custom properties, or user-defined calculated attributes as a group. For example, `$select=Id&propertysets=customproperties` returns each record's ID and all its custom properties.
+
 - [**Excel ranges and formatting in scripts**](../../scripting/files/xlsx.md#read-and-write-ranges) (27.1.2.52)
   Scripts can read or write a range in one call, append rows, and [format Excel reports](../../scripting/files/xlsx.md#format-a-report).
 
@@ -11,9 +14,6 @@
 
 - [**Domain API lookups by ID**](../../domain-api/data-manipulation/error-handling.md#record-not-found) (27.1.2.49)
   For missing or inaccessible records, the Domain API now returns `404` instead of `500`.
-
-- [**Selecting custom properties and calculated attributes in the Domain API**](../../domain-api/querying-data/query-options/select.md#select-attribute-groups)
-  The `$select` reference now documents two existing keywords. Use `customproperties` to request all custom properties or `calculatedattributes` to request all user-defined calculated attributes. For example, `$select=default,customproperties` adds all custom properties to the default fields.
 
 - [**Basic Authentication is deprecated**](../../auth/configuration/migrating-from-legacy-auth.md#basic-authentication-restrictions)
   Starting with @@name version 27.1, Basic Authentication is deprecated. Support for it will be removed entirely in a future release. The upgrade clears Basic Authentication permissions for all users and trusted applications. Migrate your integrations to OAuth 2.0 before upgrading, or explicitly restore the required permissions if they still depend on Basic Authentication.

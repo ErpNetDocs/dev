@@ -71,22 +71,24 @@ Crm_Sales_SalesOrders(11217345-3659-43be-a85d-005eaaa3aaac)/Parent/Erp.Crm_Presa
 
 ## $select=default
 
-To include all custom properties alongside the default product fields, combine `default` and `customproperties`.
-
-```text
-General_Products_Products?$top=5&$select=default,customproperties
-```
-
-To request one custom property instead, use its API name. This example assumes that products have a stored attribute with the code `color`.
+To add one custom property to the default product fields, use its API name alongside `default`. This example assumes that products have a stored attribute with the code `color`.
 
 ```text
 General_Products_Products?$top=5&$select=default,CustomProperty_color
 ```
 
-To retrieve customer IDs and all user-defined calculated attributes, use `calculatedattributes` with `Id`.
+## Property sets
+
+To add all custom properties to the default product fields, use [`propertysets`](../querying-data/query-options/propertysets.md) on its own.
 
 ```text
-Crm_Sales_Customers?$top=5&$select=Id,calculatedattributes
+General_Products_Products?$top=5&propertysets=customproperties
+```
+
+To retrieve customer IDs and all user-defined calculated attributes, combine `$select` with `propertysets`.
+
+```text
+Crm_Sales_Customers?$top=5&$select=Id&propertysets=calculatedattributes
 ```
 
 See the [`$select` reference](../querying-data/query-options/select.md) for sample responses and an example of `$select` inside `$expand`.

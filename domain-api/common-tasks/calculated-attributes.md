@@ -35,13 +35,14 @@ The calculated result is returned under the selected property's name. This examp
 }
 ```
 
-Use `$select=default,CalculatedAttribute_AccountStatus` to include the calculation alongside the default fields. To retrieve the customer ID and [all user-defined calculated attributes](../querying-data/query-options/select.md#select-attribute-groups), use `$select=Id,calculatedattributes`.
+To include `AccountStatus` alongside the default customer fields, use `$select=default,CalculatedAttribute_AccountStatus`.
 
 ## Query and write behavior
 
 | Operation | Behavior |
 |-----------|----------|
-| `$select` | Use the API name for one calculation or `calculatedattributes` for all user-defined calculations on the entity type. |
+| `$select` | List individual calculations by their API names. |
+| [`propertysets`](../querying-data/query-options/propertysets.md) | Use `$select=Id&propertysets=calculatedattributes` to return each customer's ID and all user-defined calculated attributes. |
 | `$filter`, `$orderby` | User-defined calculated attributes do not support server-side filtering or sorting. |
 | `POST`, `PATCH` | Write the underlying editable fields. The calculated attribute is read-only. |
 

@@ -105,10 +105,10 @@ The outer `$select` applies to the product. The expanded `ProductType` is includ
 
 ## Select attribute groups
 
-Use `customproperties` to select all custom properties or `calculatedattributes` to select all user-defined calculated attributes on an entity type. Like `default`, these ERP.net keywords are case-insensitive and also work inside `$expand` in a nested `$select`.
+To request all custom properties or all user-defined calculated attributes, add [`propertysets`](propertysets.md) alongside `$select`. This request returns each product's `PartNumber` and all its custom properties.
 
 ```text
-GET ~/General_Products_Products?$top=2&$select=default,customproperties,calculatedattributes
+GET ~/General_Products_Products?$top=2&$select=PartNumber&propertysets=customproperties
 ```
 
-The response lists each field under its usual name, such as `CustomProperty_color` or `CalculatedAttribute_Margin`. To avoid evaluating every calculation for each record, select only the ones you need by name.
+Omit `$select=PartNumber` to include all the default product fields alongside the custom properties.
