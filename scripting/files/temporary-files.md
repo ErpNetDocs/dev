@@ -48,10 +48,16 @@ Call `save()` on the workbook or PDF after editing it, then commit the transacti
 
 ## Open a file
 
-In a script, use `Action.files.getFileById(fileId)` to reopen the file. In the Web Client, use a [link by file ID](../../web-client/opening-files-by-url.md#by-file-id) because temporary files have no folder path (`file.folderId` is `null`). Replace the sample URL with your Web Client root.
+In a script, use `Action.files.getFileById(fileId)` to reopen the file.
+
+In the Web Client, use a [link by file ID](../../web-client/opening-files-by-url.md#by-file-id) because temporary files have no folder path (`file.folderId` is `null`).
+
+> [!IMPORTANT]
+> The Web Client path is configurable. Do not hardcode `/cl`.
+>
+> Use [site auto-discovery](../../building-apps/concepts/application-server-endpoints.md) (`GET https://{instance-host}/tools/auto-discovery`). Find the `WebSites` entry with `Type` set to `WebClient`. Use its `Url` without the trailing slash as `webClientRoot`.
 
 ```js
-const webClientRoot = "https://example.my.erp.net/cl";
 const url = `${webClientRoot}/folders/Systems_Core_ObjectFiles(${fileId})`;
 ```
 

@@ -7,7 +7,10 @@ description: Build ERP.net Web Client links by file ID or folder path. Learn how
 
 A file URL opens the file's form in the @@name Web Client. Use the **file ID** to link to a specific file, even if someone renames or moves it. Use the **folder path** to open the file currently stored under a given name.
 
-Replace `{webClientRoot}` with the Web Client site's URL, omitting the trailing slash. The examples use `https://example.my.erp.net/cl`. You can find the URL for your instance through [site auto-discovery](../building-apps/concepts/application-server-endpoints.md).
+> [!IMPORTANT]
+> The Web Client path is configurable. Do not hardcode `/cl`.
+>
+> Use [site auto-discovery](../building-apps/concepts/application-server-endpoints.md) (`GET https://{instance-host}/tools/auto-discovery`). Find the `WebSites` entry with `Type` set to `WebClient`. Use its `Url` without the trailing slash as `{webClientRoot}`.
 
 ## By File ID
 
@@ -18,7 +21,7 @@ Replace `{webClientRoot}` with the Web Client site's URL, omitting the trailing 
 Use the `Id` of the [Systems.Core.ObjectFiles](https://docs.erp.net/model/entities/Systems.Core.ObjectFiles.html) record as `{fileId}`. Put the GUID inside the parentheses, without quotes or braces.
 
 ```text
-https://example.my.erp.net/cl/folders/Systems_Core_ObjectFiles(2e5b35be-4bdf-4dc5-8d75-d3c7524e4ae7)
+{webClientRoot}/folders/Systems_Core_ObjectFiles(2e5b35be-4bdf-4dc5-8d75-d3c7524e4ae7)
 ```
 
 This format also works for files attached directly to business records. If you create a file with the [Files SDK](../scripting/files/index.md), use `file.id` and open the link after the transaction commits.
@@ -34,7 +37,7 @@ Start `{folderPath}` with the top-level folder and include each subfolder down t
 For example, the file `Café Sales.xlsx` in `Reports/April 2026` has the following URL.
 
 ```text
-https://example.my.erp.net/cl/folders/Reports/April%202026/Caf%C3%A9%20Sales.xlsx
+{webClientRoot}/folders/Reports/April%202026/Caf%C3%A9%20Sales.xlsx
 ```
 
 If the entire filename looks like a GUID or an OData ID, [open the file by its own ID](#by-file-id). The Web Client checks for identifiers before matching filenames.
@@ -59,7 +62,6 @@ For example, a browser treats `#1.xlsx` in `Sales#1.xlsx` as a fragment and send
 To build the example URL in JavaScript, call `encodeURIComponent` once on each original name, then join the encoded names with `/`. This keeps the folder separators intact.
 
 ```js
-const webClientRoot = "https://example.my.erp.net/cl";
 const names = ["Reports", "April 2026", "Café Sales.xlsx"];
 const path = names.map(encodeURIComponent).join("/");
 const url = `${webClientRoot}/folders/${path}`;
