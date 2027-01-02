@@ -80,4 +80,4 @@ In a user business rule whose `subject` is an aggregate-root entity, an attachme
 
 Content operations support **embedded files**. A linked file may appear in metadata results, but reading or writing its content through this SDK is not supported. Reads and writes obey the effective file-size limit; managed scripts may tighten it through [execution settings](../configuration/execution-settings.md). Changes belong to the current Domain transaction; a script does not commit them by calling `writeText()` or `createFile()`. For a managed script invoked through the Domain API, the caller must [commit the transaction](../concepts/transactions-and-persistence.md#commit-a-managed-script-call) to persist those changes.
 
-For native document processing, continue with [XLSX workbooks](xlsx.md) and [PDF documents](pdf.md).
+See [XLSX workbooks](xlsx.md) to learn how to [read and write ranges](xlsx.md#read-and-write-ranges) and [format reports](xlsx.md#format-a-report). For PDF files, see [PDF documents](pdf.md).

@@ -1,5 +1,8 @@
 # Version 27.1
 
+- [**Excel ranges and formatting in scripts**](../../scripting/files/xlsx.md#read-and-write-ranges) (27.1.2.52)
+  Scripts can read or write a range in one call, append rows, and [format Excel reports](../../scripting/files/xlsx.md#format-a-report).
+
 - [**JavaScript execution statistics and limits**](../../domain-api/operations/execute-script.md#result) (27.1.2.50)
   `ExecuteScript` now returns `statementsExecuted`, `allocatedBytes`, and `limits`. Stored JavaScript now has [separate allocation limits](../../scripting/best-practices.md#javascript-memory-limits) of 200 MB for the script and 2 GB in total.
 
